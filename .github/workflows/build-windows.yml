@@ -1,0 +1,23 @@
+name: Compilar VST3 para Windows
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DSABROLI_TESTS=ON
+      - name: Compilar
+        run: cmake --build build --config Release --parallel
+      - name: Guardar el plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: Guitarra-Godin-Sabroli-VST3-Windows
+          path: build/GodinSabroli_artefacts/Release/VST3/
+          if-no-files-found: error
+      - name: Pruebas automaticas
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path build -Recurse -Filter SabroliTests.exe | Select-Object -First 1
+          & $exe.FullName salida
+          exit $LASTEXITCODE
