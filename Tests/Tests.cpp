@@ -71,7 +71,7 @@ static double pitch (const Audio& a, double expected)
 {
     const int start = (int) (0.15 * sr), len = 16384;
     const float* x = a.getReadPointer (0) + start;
-    auto corr = [x] (int lag) { double s = 0; for (int i = 0; i < len; ++i) s += x[i] * x[i + lag]; return s; };
+    auto corr = [x, len] (int lag) { double s = 0; for (int i = 0; i < len; ++i) s += x[i] * x[i + lag]; return s; };
     const int lo = (int) (sr / expected * 0.94), hi = (int) (sr / expected * 1.06) + 1;
     int best = lo; double bv = -1e30;
     for (int l = lo; l <= hi; ++l) { const double v = corr (l); if (v > bv) { bv = v; best = l; } }
